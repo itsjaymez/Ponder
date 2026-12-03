@@ -22,3 +22,6 @@ This folder is the complete Ponder app. It works offline once it has loaded, and
 
 ## Updating
 After changing any file, bump `VERSION` in `sw.js` (for example to `ponder-v2`) so phones pick up the new build.
+
+## Copyright
+© 2026 Jaymez. All rights reserved. See `LICENSE`. The code, design, logo and prompts may not be copied, republished or reused without permission.
