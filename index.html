@@ -565,8 +565,9 @@ function openDeck(kind,key){
   S.deck={kind,key,g,order:items.map(p=>p.id),idx:0};S.last=null;
   const d=$('#deck');d.style.setProperty('--c',g.color);$('#dglow').style.setProperty('--c',g.color);
   $('#dTitle').textContent=g.name;d.hidden=false;renderDeck();
+  pushL('deck',_closeDeck);
 }
-function closeDeck(){stopTimer();$('#deck').hidden=true;S.deck=null;renderHome()}
+function _closeDeck(){stopTimer();$('#deck').hidden=true;S.deck=null;renderHome()}
 function cards(){
   const D=S.deck;if(!D)return[];
   if(D.kind==='reflect')return D.order.map(id=>BY[id]).filter(p=>!gone(p.id));
@@ -580,7 +581,7 @@ function renderDeck(){
   if(!list.length){
     st.innerHTML='<div class="empty"><h3>All caught up</h3><p>You’ve been through every prompt in this deck.</p><button class="pill press" id="again">Start over</button><button class="tl press" id="back">Back to decks</button></div>';
     $('#again').onclick=()=>{const ids=new Set(D.order);S.skipped=new Set([...S.skipped].filter(id=>!ids.has(id)));S.done=new Set([...S.done].filter(id=>!ids.has(id)));S.last=null;persist();renderDeck()};
-    $('#back').onclick=closeDeck;$('#acts').innerHTML='';return;
+    $('#back').onclick=()=>closeLayer('deck');$('#acts').innerHTML='';return;
   }
   const vis=list.slice(0,3);
   st.innerHTML=vis.map((p,i)=>{
@@ -690,7 +691,8 @@ function openJournal(p){
   $('#jText').value='';
   let m=5;try{m=+localStorage.getItem('ponder.mins')||5}catch(e){}
   jSet(PRESETS.includes(m)?m:5);
-  j.hidden=false;j.scrollTop=0;
+  j.hidden=false;j.scrollTop=0;J.finishing=false;
+  pushL('journal',()=>{const f=J.finishing;J.finishing=false;_closeJournal(f)});
 }
 function saveEntry(){
   const text=$('#jText').value.trim();if(!text||!J.p)return false;
@@ -698,7 +700,7 @@ function saveEntry(){
   S.entries.unshift({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),pid:J.p.id,t:Date.now(),text,secs});
   return true;
 }
-function closeJournal(finish){
+function _closeJournal(finish){
   const saved=saveEntry();
   try{localStorage.setItem('ponder.mins',String(J.mins))}catch(e){}
   jStop();$('#journal').hidden=true;
@@ -709,16 +711,17 @@ function closeJournal(finish){
 }
 $('#tGo').onclick=jGo;
 $('#tReset').onclick=()=>{jStop();J.left=J.total;jDraw()};
-$('#jClose').onclick=()=>closeJournal(false);
-$('#jFinish').onclick=()=>closeJournal(true);
+$('#jClose').onclick=()=>{J.finishing=false;closeLayer('journal')};
+$('#jFinish').onclick=()=>{J.finishing=true;closeLayer('journal')};
 
 function openEntry(id){
   const e=S.entries.find(x=>x.id===id);if(!e)return;const p=BY[e.pid];
   $('#overlay').innerHTML='<div class="scrim" id="ss"></div><div class="sheet" role="dialog" aria-label="Journal entry"><div class="sgp"><div class="shead tex" style="--c:'+p.group.color+'"><div class="g">'+ico(p.group,14)+esc(p.group.name)+' · '+esc(fmtDate(e.t))+'</div><p>'+esc(p.text)+'</p><div class="full-text">'+esc(e.text)+'</div></div><button class="sb" id="sCopy">Copy entry</button><button class="sb" id="sAgain">Write on this prompt again</button><button class="sb red" id="sDel">Delete entry</button></div><div class="sgp"><button class="sb b" id="sCancel">Close</button></div></div>';
-  $('#ss').onclick=$('#sCancel').onclick=closeSheet;
-  $('#sCopy').onclick=()=>{copy(p.text+'\n\n'+e.text);closeSheet()};
-  $('#sAgain').onclick=()=>{closeSheet();openJournal(p)};
-  let armed=false;$('#sDel').onclick=()=>{if(!armed){armed=true;$('#sDel').textContent='Tap again to delete';return}S.entries=S.entries.filter(x=>x.id!==id);persist();closeSheet();renderToolbox()};
+  sheetL();
+  $('#ss').onclick=$('#sCancel').onclick=()=>closeLayer('sheet');
+  $('#sCopy').onclick=()=>{copy(p.text+'\n\n'+e.text);closeLayer('sheet')};
+  $('#sAgain').onclick=()=>closeLayer('sheet',()=>openJournal(p));
+  let armed=false;$('#sDel').onclick=()=>{if(!armed){armed=true;$('#sDel').textContent='Tap again to delete';return}S.entries=S.entries.filter(x=>x.id!==id);persist();closeLayer('sheet',renderToolbox)};
 }
 
 /* ---- celebrate ---- */
@@ -726,9 +729,10 @@ function didIt(){
   stopTimer();S.wins++;persist();vib([20,40,20]);
   $('#cText').textContent=S.wins===1?'Your first small win. Notice how you feel now, even a little.':'That’s '+S.wins+' times you’ve got yourself unstuck. Notice how you feel now.';
   $('#celebrate').hidden=false;sphere($('#cCanvas'),S.deck.g.color,true);
+  pushL('cele',()=>{$('#celebrate').hidden=true;stopSphere();if(S.deck){S.deck.idx++;renderDeck()}});
 }
-$('#cMore').onclick=()=>{$('#celebrate').hidden=true;stopSphere();S.deck.idx++;renderDeck()};
-$('#cDone').onclick=()=>{$('#celebrate').hidden=true;stopSphere();closeDeck()};
+$('#cMore').onclick=()=>closeLayer('cele');
+$('#cDone').onclick=()=>closeLayer('deck');
 
 /* ---- dotted sphere ---- */
 let raf=0;
@@ -756,17 +760,41 @@ function sphere(cv,color,burst){
 function openSheet(id){
   const p=BY[id];
   $('#overlay').innerHTML='<div class="scrim" id="ss"></div><div class="sheet" role="dialog" aria-label="Saved card"><div class="sgp"><div class="shead tex" style="--c:'+p.group.color+'"><div class="g">'+ico(p.group,14)+esc(p.group.name)+'</div><p>'+esc(p.text)+'</p>'+(p.ans?'<p class="sans">'+esc(p.ans)+'</p>':'')+'</div><button class="sb" id="sCopy">Copy text</button>'+(p.kind==='stuck'?'<button class="sb" id="sOpen">Open this deck</button>':'')+'<button class="sb red" id="sDel">Remove from toolbox</button></div><div class="sgp"><button class="sb b" id="sCancel">Cancel</button></div></div>';
-  $('#ss').onclick=$('#sCancel').onclick=closeSheet;
-  $('#sCopy').onclick=()=>{copy(p.text);closeSheet()};
-  $('#sDel').onclick=()=>{S.saved=S.saved.filter(s=>s.id!==id);persist();closeSheet();renderHome()};
-  const o=$('#sOpen');if(o)o.onclick=()=>{closeSheet();openDeck('stuck',p.group.key)};
+  sheetL();
+  $('#ss').onclick=$('#sCancel').onclick=()=>closeLayer('sheet');
+  $('#sCopy').onclick=()=>{copy(p.text);closeLayer('sheet')};
+  $('#sDel').onclick=()=>{S.saved=S.saved.filter(s=>s.id!==id);persist();closeLayer('sheet',renderHome)};
+  const o=$('#sOpen');if(o)o.onclick=()=>closeLayer('sheet',()=>openDeck('stuck',p.group.key));
 }
-function closeSheet(){$('#overlay').innerHTML=''}
+function _closeSheet(){$('#overlay').innerHTML=''}
+function sheetL(){if(topL()!=='sheet')pushL('sheet',_closeSheet)}
+
+/* ---- back button: each screen is a history step ---- */
+const L=[];let after=null,hOK=true;
+try{history.replaceState({ponder:0},'')}catch(e){hOK=false}
+function topL(){return L.length?L[L.length-1].name:null}
+function pushL(name,close){L.push({name,close});if(hOK)try{history.pushState({ponder:L.length},'')}catch(e){hOK=false}}
+function popTo(d){while(L.length>d){const t=L.pop();try{t.close()}catch(_){}}}
+function runAfter(){if(after){const f=after;after=null;f()}}
+addEventListener('popstate',e=>{const d=e.state&&typeof e.state.ponder==='number'?e.state.ponder:0;popTo(d);runAfter()});
+function closeLayer(name,then){
+  let i=-1;for(let k=L.length-1;k>=0;k--)if(L[k].name===name){i=k;break}
+  if(i<0){then&&then();return}
+  after=then||null;
+  if(!hOK){popTo(i);runAfter();return}
+  history.go(-(L.length-i));
+  setTimeout(()=>{if(L.length>i){popTo(i);runAfter()}},450);
+}
+function goTab(t){
+  if(t==='reflect'){if(L.some(l=>l.name==='tab'))closeLayer('tab');else{S.tab='reflect';renderHome()}}
+  else{const first=S.tab==='reflect';S.tab=t;renderHome();if(first)pushL('tab',()=>{S.tab='reflect';renderHome()})}
+  $('#v-'+t).scrollTop=0;
+}
 async function copy(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(_){}}hud(ok?'Copied':'Couldn’t copy')}
 function hud(m){$$('.hud').forEach(h=>h.remove());const d=document.createElement('div');d.className='hud';d.textContent=m;$('#app').appendChild(d);setTimeout(()=>d.remove(),1200)}
 
 /* ---- events ---- */
-$$('.tab').forEach(t=>t.onclick=()=>{S.tab=t.dataset.tab;renderHome();$('#v-'+S.tab).scrollTop=0});
+$$('.tab').forEach(t=>t.onclick=()=>goTab(t.dataset.tab));
 $('#app').addEventListener('click',e=>{
   const b=e.target.closest('[data-deck],[data-stuck],[data-open],[data-hint],[data-entry],.seg button');if(!b)return;
   if(b.dataset.deck)openDeck('reflect',b.dataset.deck);
@@ -777,10 +805,10 @@ $('#app').addEventListener('click',e=>{
   else if(b.dataset.entry)openEntry(b.dataset.entry);
 });
 $('#anyStuck').onclick=()=>openDeck('stuck','any');
-$('#dClose').onclick=closeDeck;$('#dUndo').onclick=undo;
+$('#dClose').onclick=()=>closeLayer('deck');$('#dUndo').onclick=undo;
 document.addEventListener('keydown',e=>{
-  if(!$('#journal').hidden){if(e.key==='Escape')closeJournal(false);return}
-  if(e.key==='Escape'){if($('#overlay').innerHTML)closeSheet();else if(!$('#celebrate').hidden)$('#cDone').click();else if(S.deck)closeDeck();return}
+  if(!$('#journal').hidden){if(e.key==='Escape')$('#jClose').click();return}
+  if(e.key==='Escape'){if($('#overlay').innerHTML)closeLayer('sheet');else if(!$('#celebrate').hidden)closeLayer('deck');else if(S.deck)closeLayer('deck');return}
   if(!S.deck||$('#overlay').innerHTML||!$('#celebrate').hidden)return;
   if(e.key==='ArrowRight'){e.preventDefault();S.deck.kind==='reflect'?fling(true):fling(false)}
   else if(e.key==='ArrowLeft'){e.preventDefault();fling(false)}
@@ -791,7 +819,7 @@ const ro=new ResizeObserver(()=>{if(S.deck)layoutBehind(0)});ro.observe($('#dwra
 let seen=false;try{seen=localStorage.getItem('ponder.seen')==='1'}catch(e){}
 if(!seen){$('#welcome').hidden=false;sphere($('#wCanvas'),'#FF9A4D',false)}
 $('#wGo').onclick=()=>{try{localStorage.setItem('ponder.seen','1')}catch(e){}$('#welcome').hidden=true;stopSphere()};
-if(location.hash==='#stuck')S.tab='stuck';
+if(location.hash==='#stuck')goTab('stuck');
 renderHome();
 connect();
 /* ---- standalone extras: backup + offline ---- */

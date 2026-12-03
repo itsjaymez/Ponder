@@ -1,5 +1,5 @@
 // Ponder offline cache. Bump VERSION whenever you upload a new build.
-const VERSION = 'ponder-v3';
+const VERSION = 'ponder-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
