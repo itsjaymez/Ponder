@@ -1,7 +1,8 @@
 // Ponder offline cache. Bump VERSION whenever you upload a new build.
-const VERSION = 'ponder-v8';
+const VERSION = 'ponder-v11';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
+  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
+  ...['rain','ocean','stream','fire','drone','bowl','temple','gong','tingsha','crystal'].map(n => './audio/' + n + '.ogg')];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
