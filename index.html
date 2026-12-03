@@ -57,7 +57,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .slot.f{padding:8px;align-items:end;justify-items:start;font:700 11px/1.15 var(--serif);text-align:left}
 .slot.f span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 16px}
-.tile{position:relative;aspect-ratio:1/1;border-radius:30px;padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:relative;aspect-ratio:1/1;border-radius:30px;padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .tile .nm{font:700 clamp(18px,5vw,22px)/1.08 var(--serif);text-wrap:balance}
 .tile .ct{position:absolute;bottom:14px;left:0;right:0;font-size:12px;color:rgba(255,255,255,.78)}
 .tile.wide{grid-column:1/-1;aspect-ratio:auto;height:116px;flex-direction:row;justify-content:space-between;text-align:left;padding:20px 24px}
@@ -585,7 +585,7 @@ function renderReflect(){
   const add='<button class="tile add press" data-lib="1">'+(nw?'<span class="newb">'+nw+' NEW</span>':'')+'<span class="plus"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><div class="nm">Add decks</div><div class="ct">'+(CATS.length-mine.length)+' more to explore</div></button>';
   $('#catGrid').innerHTML=(mine.length>1?'<div class="grid"><button class="tile wide tex press" style="--c:#2A2A2E" data-deck="all"><div><div class="nm">Shuffle my decks</div><div class="ct">'+all+' prompts left</div></div>'+ico({icon:'shuffle'},30)+'</button></div><div style="height:10px"></div>':'')+
     (mine.length?'':'<p class="mtnote">No decks yet. Add a few from the library.</p>')+
-    '<div class="grid">'+mine.map(tile).join('')+add+'</div>';
+    '<div class="grid">'+mine.map(tile).join('')+add+'</div>'+(mine.length?'<p class="note">Press and hold a deck to remove it.</p>':'');
 }
 function renderStuck(){
   $('#stuckGrid').innerHTML=STUCK.map(s=>'<button class="tile tex press" style="--c:'+s.color+'" data-stuck="'+s.key+'"><svg viewBox="0 0 88 80" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+G[s.key]+'</svg><div class="nm">'+esc(s.name)+'</div><div class="ct">'+s.items.length+' small steps</div></button>').join('');
@@ -890,6 +890,33 @@ $('#libList').addEventListener('click',e=>{
 });
 $('#libList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.prev){e.preventDefault();openPrev(e.target.dataset.prev)}});
 
+/* ---- long-press a deck to remove it ---- */
+let lpT=null,lpX=0,lpY=0,lpFired=false;
+$('#catGrid').addEventListener('pointerdown',e=>{
+  lpFired=false;const t=e.target.closest('[data-deck]');if(!t||t.dataset.deck==='all')return;
+  lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);
+  lpT=setTimeout(()=>{lpFired=true;vib(25);askRemove(t.dataset.deck)},550);
+});
+const lpCancel=()=>{clearTimeout(lpT);lpT=null};
+$('#catGrid').addEventListener('pointermove',e=>{if(lpT&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>10)lpCancel()});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('#catGrid').addEventListener(ev,lpCancel));
+addEventListener('pointerup',()=>{if(lpFired)setTimeout(()=>{lpFired=false},350)});
+$('#catGrid').addEventListener('contextmenu',e=>{if(e.target.closest('[data-deck]'))e.preventDefault()});
+$('#app').addEventListener('click',e=>{if(lpFired&&e.target.closest('#catGrid')){lpFired=false;e.stopPropagation();e.preventDefault()}},true);
+function askRemove(k){
+  const c=CATS.find(x=>x.key===k);if(!c)return;
+  const used=c.items.filter(p=>gone(p.id)).length;
+  $('#overlay').innerHTML='<div class="scrim" id="ss"></div><div class="sheet" role="dialog" aria-label="Remove deck"><div class="sgp"><div class="shead tex" style="--c:'+c.color+'"><div class="g">'+ico(c,14)+esc(c.name)+'</div><p>Remove this deck?</p><p class="sans" style="margin-top:8px">'+(used?'This resets it, so all '+c.items.length+' prompts come back, and':'This')+' moves it back to the deck library. Your saved cards and journal entries stay.</p></div><button class="sb red" id="sRm">Remove'+(used?' and reset':'')+'</button></div><div class="sgp"><button class="sb b" id="sCancel">Cancel</button></div></div>';
+  sheetL();
+  $('#ss').onclick=$('#sCancel').onclick=()=>closeLayer('sheet');
+  $('#sRm').onclick=()=>closeLayer('sheet',()=>{
+    const ids=new Set(c.items.map(p=>p.id));
+    S.done=new Set([...S.done].filter(id=>!ids.has(id)));S.skipped=new Set([...S.skipped].filter(id=>!ids.has(id)));
+    if(S.last&&ids.has(S.last.id))S.last=null;
+    S.mine=S.mine.filter(x=>x!==k);persist();renderHome();hud('Moved back to the library');
+  });
+}
+
 /* ---- events ---- */
 $$('.tab').forEach(t=>t.onclick=()=>goTab(t.dataset.tab));
 $('#app').addEventListener('click',e=>{
@@ -933,7 +960,11 @@ $('#bkIn').onchange=async e=>{
   catch(_){hud('That file isn\u2019t a Ponder backup')}
   e.target.value='';
 };
-if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){
+  const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded&&!S.deck&&$('#journal').hidden){reloaded=true;location.reload()}});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));
+}
 }
 </script>
 </body>

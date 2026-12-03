@@ -1,5 +1,5 @@
 // Ponder offline cache. Bump VERSION whenever you upload a new build.
-const VERSION = 'ponder-v6';
+const VERSION = 'ponder-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -23,8 +23,10 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
   // Pages: network first (to pick up updates), fall back to cache offline.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => { caches.open(VERSION).then(c => c.put('./index.html', res.clone())); return res; })
-      .catch(() => caches.match('./index.html')));
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); }
+        return res;
+      }).catch(() => caches.match('./index.html')));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
