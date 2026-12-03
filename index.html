@@ -507,13 +507,15 @@ function ico(g,sz){
   return '<svg class="gi" width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[g&&g.icon]||IC.shuffle)+'</svg>';
 }
 
-/* ---- Stuck states (sample cards; full set to come) ---- */
+/* ---- Stuck states ---- */
 const G={
 start:'<path d="M14 66h18V52h18V38h18V24h14" stroke-width="2.4"/><path d="M58 12l14-0 0 14" stroke-width="2.4"/><path d="M72 12 52 32" stroke-width="2.4"/>',
 over:'<path d="M8 30c8-8 16-8 24 0s16 8 24 0 16-8 24 0" /><path d="M8 46c8-8 16-8 24 0s16 8 24 0 16-8 24 0"/><path d="M8 62c8-8 16-8 24 0s16 8 24 0 16-8 24 0"/>',
 anx:'<path d="M46 40a4 4 0 1 1-8 0 9 9 0 0 1 17 0 14 14 0 0 1-27 0 19 19 0 0 1 37 0 24 24 0 0 1-47 0"/>',
 low:'<path d="M22 46a12 12 0 0 1 3-24 16 16 0 0 1 30-2 12 12 0 1 1 5 26z"/><path d="M28 56l-3 8M42 56l-3 8M56 56l-3 8"/>',
 numb:'<path d="M44 10v60M18 25l52 30M18 55l52-30"/><path d="M38 14l6 6 6-6M38 66l6-6 6 6M18 33l8-2-2-8M70 47l-8 2 2 8M18 47l8 2-2 8M70 33l-8-2 2-8"/>',
+self:'<path d="M44 68C22 54 12 42 12 31a15 15 0 0 1 32-9 15 15 0 0 1 32 9c0 11-10 23-32 37z"/>',
+sleep:'<path d="M50 12a28 28 0 1 0 26 40A23 23 0 0 1 50 12z"/><path d="M20 18v10M15 23h10M68 16v6M65 19h6"/>',
 scat:'<circle cx="22" cy="24" r="6"/><circle cx="52" cy="18" r="4"/><circle cx="66" cy="42" r="7"/><circle cx="34" cy="50" r="5"/><circle cx="58" cy="66" r="4"/><circle cx="20" cy="64" r="3"/>'
 };
 const STUCK=[
@@ -524,14 +526,16 @@ const STUCK=[
   ['Tell someone “I’m starting now”, or put on a work-along video.',2,'Another person nearby, even virtually, makes starting easier.'],
   ['Set up the very first thing, then stop: open the document, fill the kettle, put your trainers by the door.',2,'Getting set up is a step in its own right, and it makes the next one easier.'],
   ['Play one song. Work only until it ends.',4,'A clear finish line makes starting feel safe.'],
-  ['Turn it into a game: how much can you get done before the timer rings?',5,'A bit of challenge gives an ADHD brain the spark it needs.'],
+  ['Turn it into a game: how much can you get done before the timer rings?',5,'A bit of challenge can make a dull task easier to begin.'],
   ['Write the task as three tiny steps. Tick off the first one.',3,'Ticking something off gives you a little momentum.'],
   ['Move somewhere else, like a different chair or room or a café, and try again.',2,'A new place can break the stuck loop.'],
   ['Have a snack and a glass of water first.',3,'It’s hard to focus when you’re running on empty.'],
   ['Promise yourself you can stop after 5 minutes, and mean it.',5,'Once you’ve started, carrying on is often easier than you expect.'],
   ['Shake out your whole body for 60 seconds: arms, legs, shoulders.',1,'Moving shifts your energy before you ask your brain to work.'],
   ['Ask someone to check in on you in 20 minutes.',1,'Knowing someone will check in helps you follow through.'],
-  ['Do the easiest related thing first, even if it isn’t the most important.',3,'An easy start is still a start.']]},
+  ['Do the easiest related thing first, even if it isn’t the most important.',3,'An easy start is still a start.'],
+  ['Make an if-then plan: “When I finish this drink, I’ll open the document.”',1,'Linking a step to a clear cue makes it much more likely to happen.'],
+  ['If you’ve put this off before, forgive yourself for it. Then do one small piece.',2,'People who forgave themselves for putting things off did less of it next time.']]},
  {key:'over',name:'Overwhelmed',color:'#8E2C40',items:[
   ['Write everything in your head on one page. Don’t sort it.',3,'Getting it out of your head frees up room to think.'],
   ['Circle just one thing on that list. Cover the rest with your hand.',1,'You only ever have to do the next thing.'],
@@ -546,7 +550,7 @@ const STUCK=[
   ['Breathe in for 4, hold for 4, out for 4, hold for 4. Four rounds.',1,'Box breathing gives a racing mind a steady rhythm.'],
   ['Tell one person what’s on your plate, and ask for help with one bit.',3,'Problems feel lighter once you’ve shared them.'],
   ['Do the quickest task first for an easy win.',2,'A quick win shows you that things are moving.'],
-  ['Step away for five minutes and look out of a window.',5,'Looking into the distance helps your nervous system settle.']]},
+  ['Step away for five minutes and look out of a window.',5,'A short break eases the pressure so you can think more clearly.']]},
  {key:'anx',name:'Anxious or spiralling',color:'#B4472E',items:[
   ['Breathe in through your nose, add a second short sip, then a long slow sigh out. Three times.',1,'A long exhale is one of the quickest ways to calm your body.'],
   ['Name 5 things you can see, 4 you can hear, 3 you can touch.',2,'Your senses pull your attention back to right now.'],
@@ -561,7 +565,8 @@ const STUCK=[
   ['Write down the worst case, the best case and the most likely case.',4,'The most likely case is usually far kinder than the worst one.'],
   ['Text a friend: “Feeling a bit anxious. Distract me?”',1,'Reaching out to someone can stop the spiral.'],
   ['Count backwards from 100 in sevens.',2,'Giving your brain a puzzle crowds out the worry.'],
-  ['Remind yourself: this feeling is uncomfortable, not dangerous. It will pass.',1,'Anxiety rises, peaks and falls, every time.']]},
+  ['Remind yourself: this feeling is uncomfortable, not dangerous. It will pass.',1,'Anxiety rises, peaks and falls, every time.'],
+  ['Name the feeling in a word or two: “I’m feeling anxious.”',1,'Putting a feeling into words calms the brain’s alarm system.']]},
  {key:'low',name:'Low or heavy',color:'#24427E',items:[
   ['Open a window or step outside for one minute of daylight.',1,'Light and air are a gentle nudge for your mood.'],
   ['Drink a glass of water. That’s the whole task.',1,'Looking after your body is a real win on a heavy day.'],
@@ -569,21 +574,24 @@ const STUCK=[
   ['Send one person a single emoji. No explanation needed.',1,'A tiny bit of connection still counts.'],
   ['Wash your face and brush your teeth. A shower if you can.',5,'Small acts of care can lift you more than you’d expect.'],
   ['Sit up, then stand up. Stretch your arms over your head.',1,'Changing your posture can shift how you feel.'],
-  ['Eat something, even something small. Toast counts.',5,'Low blood sugar makes everything feel heavier.'],
+  ['Eat something, even something small. Toast counts.',5,'Being hungry can make a low mood feel heavier.'],
   ['Do one tiny chore, like taking a cup to the sink.',2,'Doing one small thing often makes the next one feel possible.'],
   ['Walk to the end of your street and back.',5,'Moving gently is one of the most reliable mood lifters there is.'],
   ['Write one sentence about how you feel. Just one.',2,'Putting a feeling into words can take some of its weight away.'],
   ['Pet an animal, or watch a video of one.',3,'Warmth and cuteness can soften a heavy mood.'],
   ['Change into clean, comfortable clothes.',3,'It’s a small fresh start you can make right now.'],
   ['Plan one small nice thing for tomorrow.',2,'Having something to look forward to is a quiet kind of hope.'],
-  ['Remind yourself: low days end. You’ve had them before and they passed.',1,'Feelings are weather, not climate.']]},
+  ['Remind yourself: low days end. You’ve had them before and they passed.',1,'Feelings are weather, not climate.'],
+  ['Do one thing you used to enjoy, for just five minutes.',5,'Doing, before you feel like it, is one of the best-tested ways out of a low mood.'],
+  ['Send someone a short thank-you for something they did for you.',3,'People feel much happier getting thanks than the sender expects, and it lifts you too.'],
+  ['Spend ten minutes near something green: a park, a tree, a garden.',10,'Even short spells in nature can lift your mood.']]},
  {key:'numb',name:'Numb or frozen',color:'#2B6170',items:[
   ['Press your palms together hard for 10 seconds, then let go.',1,'Strong sensation helps you feel back into your body.'],
   ['Eat something with a strong taste, like a mint or a crisp.',1,'Taste is a fast way back to the present.'],
   ['Change rooms. Any room will do.',1,'A new space can unstick a stuck feeling.'],
   ['Wrap up in a blanket and notice how heavy it feels.',2,'Weight and warmth are calming for a frozen nervous system.'],
   ['Name 5 colours you can see right now.',1,'Naming what you see pulls you back into the room.'],
-  ['Smell something strong, like coffee, an orange or soap.',1,'Smell is your quickest route to feeling present.'],
+  ['Smell something strong, like coffee, an orange or soap.',1,'A strong smell can pull your attention back to right now.'],
   ['Stamp your feet slowly and feel each heel land.',1,'Feeling the ground under you is steadying.'],
   ['Say your name, today’s date and where you are, out loud.',1,'Simple facts can anchor you when everything feels far away.'],
   ['Stretch slowly, like a cat waking up.',2,'Gentle movement helps your body come back online.'],
@@ -608,6 +616,29 @@ const STUCK=[
   ['Take three slow breaths before you switch tasks.',1,'A short pause between tasks keeps you from snapping straight to the next one.'],
   ['Aim for done, not perfect.',1,'Lowering the bar makes it easier to finish.']]}
 ];
+STUCK.push(
+ {key:'self',name:'Hard on myself',color:'#A34F6E',items:[
+  ['Ask: what would I say to a friend who felt this way? Say that to yourself.',2,'Treating yourself like a friend eases the sting of self-criticism.'],
+  ['Talk to yourself using your own name: “Sam, this is hard. That makes sense.”',1,'Using your name gives you a little distance, which makes feelings easier to handle.'],
+  ['Put a hand on your heart, the other on your belly, for twenty seconds.',1,'Soothing touch lowered stress hormones as much as a hug.'],
+  ['Say: “This is hard. I’m not the only one. I can be kind to myself right now.”',1,'Noticing the pain, remembering others feel it too and offering kindness all help.'],
+  ['Shrink the harsh thought to one word, like “useless”. Say it out loud, fast, for thirty seconds.',1,'Fast repetition turns the word into a sound, so it feels less true.'],
+  ['Put “I’m having the thought that…” in front of the harsh thought.',1,'Seeing a thought as a thought loosens its grip.'],
+  ['Name what you feel: ashamed, disappointed, embarrassed.',1,'Naming a feeling turns down how strongly you feel it.'],
+  ['Write down one thing you handled well today, however small.',3,'Noticing what went well helps balance a harsh inner voice.']]},
+ {key:'sleep',name:'Can’t sleep',color:'#33406E',night:true,items:[
+  ['Turn the clock away. After this card, put your phone face down.',1,'Checking the time makes worry rise and sleep take longer.'],
+  ['Write tomorrow’s to-do list on paper. Be specific, then close the notebook.',5,'Writing out what’s still to do helped people fall asleep faster in a sleep lab.'],
+  ['Write down what’s worrying you and one next step for each. Then put it aside until morning.',5,'Giving each worry a next step calms a busy mind at bedtime.'],
+  ['Pick a word like “bread”. For each letter, picture unrelated things that start with it, a few seconds each.',10,'Calm, random images copy how the mind drifts as you fall asleep.'],
+  ['Tense your feet for five seconds, then let go. Work slowly up to your face.',10,'Relaxing one muscle group at a time is a well-tested way to sleep better.'],
+  ['Breathe in through your nose, add a second short sip, then let out a long, slow sigh. Keep going gently.',5,'Long out-breaths slow your breathing and settle your body.'],
+  ['Stop trying to sleep. Lie still with your eyes open and let yourself rest awake.',10,'Taking away the pressure to sleep often lets it come on its own.'],
+  ['Notice your breath without changing it. When your mind wanders, come back.',5,'Mindfulness cut the time people with insomnia spent lying awake.'],
+  ['Hand on your chest, the other on your belly. Feel them rise and fall.',2,'Soothing touch calms your body’s stress response.'],
+  ['Remind yourself: resting still helps, and one rough night won’t ruin tomorrow.',1,'Worrying about lost sleep is one of the things that keeps you awake.'],
+  ['Awake a long while and getting frustrated? Get up, sit somewhere dim and do something quiet. Go back when you feel sleepy.',20,'Leaving bed when you can’t sleep teaches your brain that bed is for sleeping.']]}
+);
 STUCK.forEach(s=>s.items=s.items.map((a,j)=>({id:'s:'+s.key+':'+j,kind:'stuck',text:a[0],mins:a[1],why:a[2]})));
 
 const GROUPS=[...CATS,...STUCK];
@@ -681,7 +712,7 @@ function renderReflect(){
     '<div class="grid">'+mine.map(tile).join('')+add+'</div>'+(mine.length?'<p class="note">Press and hold a deck to remove it.</p>':'');
 }
 function renderStuck(){
-  $('#stuckGrid').innerHTML=STUCK.map(s=>'<button class="tile tex press" style="--c:'+s.color+'" data-stuck="'+s.key+'"><svg viewBox="0 0 88 80" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+G[s.key]+'</svg><div class="nm">'+esc(s.name)+'</div><div class="ct">'+s.items.length+' small steps</div></button>').join('');
+  $('#stuckGrid').innerHTML=STUCK.map(s=>'<button class="tile tex press" style="--c:'+s.color+'" data-stuck="'+s.key+'"><svg viewBox="0 0 88 80" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+G[s.key]+'</svg><div class="nm">'+esc(s.name)+'</div></button>').join('');
   $('#winCount').textContent=S.wins;
   $('#winText').textContent=S.wins===1?'time you’ve got yourself unstuck. That counts.':'times you’ve got yourself unstuck. Every one counts.';
 }
@@ -707,7 +738,7 @@ function openDeck(kind,key){
     if(key==='all'){g={name:'My decks',color:'#3A3A40',icon:'shuffle'};items=shuffle(myCats().flatMap(c=>c.items))}
     else{g=CATS.find(c=>c.key===key);items=shuffle(g.items)}
   }else{
-    if(key==='any'){g={name:'Something small',color:'#3A3A40',icon:'shuffle'};items=shuffle(STUCK.flatMap(s=>s.items))}
+    if(key==='any'){g={name:'Something small',color:'#3A3A40',icon:'shuffle'};items=shuffle(STUCK.filter(s=>!s.night).flatMap(s=>s.items))}
     else{g=STUCK.find(s=>s.key===key);items=shuffle(g.items)}
   }
   S.deck={kind,key,g,order:items.map(p=>p.id),idx:0};S.last=null;
